@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaArchitect Sermon Rebuilder</title>
+
+<style>
+body { margin:0; font-family: Arial; background:#f6f4ef;}
+.container { display:flex; height:100vh;}
+.panel { padding:10px; overflow:auto;}
+.left { width:25%; background:#fff;}
+.center { width:25%; background:#eee;}
+.right { width:50%; background:#fff;}
+
+input, textarea, select { width:100%; margin-bottom:8px; padding:6px;}
+button { width:100%; padding:8px; margin-bottom:5px; background:#2c3e50; color:white; border:none;}
+
+.node { padding:6px; margin:6px 0; background:white; border-left:5px solid gray;}
+.running { border-color:orange;}
+.complete { border-color:green;}
+.attention { border-color:red;}
+
+.tab { display:none;}
+.tab.active { display:block;}
+
+.card { background:white; padding:10px; margin-bottom:10px; border:1px solid #ccc;}
+
+.split { display:flex;}
+.split div { width:50%; padding:10px; border:1px solid #ccc;}
+
+@media(max-width:800px){
+.container { flex-direction:column;}
+.left,.center,.right { width:100%;}
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<div class="panel left">
+<h3>Input</h3>
+
+<input id="title" placeholder="Sermon Title">
+<input id="passage" placeholder="Biblical Passage">
+
+<textarea id="sermon" rows="6" placeholder="Paste Sermon"></textarea>
+
+<select id="lang">
+<option>Korean</option>
+<option>English</option>
+<option>Bilingual</option>
+</select>
+
+<select>
+<option>Chapel</option>
+<option>Church</option>
+<option>Classroom</option>
+<option>Seminary</option>
+</select>
+
+<button onclick="loadSample()">Load Sample</button>
+<button onclick="runAll()">Run Full Diagnosis</button>
+<button onclick="clearAll()">Clear</button>
+
+</div>
+
+<div class="panel center">
+<h3>Process</h3>
+<div id="nodes"></div>
+</div>
+
+<div class="panel right">
+
+<div>
+<button onclick="showTab('diagnosis')">Diagnosis</button>
+<button onclick="showTab('e')">E1–E7</button>
+<button onclick="showTab('h')">H1–H5</button>
+<button onclick="showTab('hom')">Homiletics</button>
+<button onclick="showTab('gap')">Gap</button>
+<button onclick="showTab('rebuilt')">Rebuilt</button>
+</div>
+
+<div id="diagnosis" class="tab active"></div>
+<div id="e" class="tab"></div>
+<div id="h" class="tab"></div>
+<div id="hom" class="tab"></div>
+<div id="gap" class="tab"></div>
+<div id="rebuilt" class="tab"></div>
+
+</div>
+
+</div>
+
+<script>
+
+const steps = ["Intake","E1–E7","Three-Stage","7-WHERE","H1–H5","Homiletics","Rebuild","Sending"];
+
+function initNodes(){
+  const box = document.getElementById("nodes");
+  box.innerHTML = "";
+  steps.forEach(step=>{
+    const d = document.createElement("div");
+    d.className = "node";
+    d.id = step;
+    d.innerText = step;
+    box.appendChild(d);
+  });
+}
+
+function setState(step,state){
+  const el = document.getElementById(step);
+  if(el) el.className = "node " + state;
+}
+
+function loadSample(){
+  document.getElementById("title").value = "광야에서 시작되는 구원";
+  document.getElementById("passage").value = "Mark 1:1–8";
+  document.getElementById("sermon").value =
+  "This is a weak sample sermon about John the Baptist preparing the way.";
+}
+
+function clearAll(){
+  document.getElementById("title").value = "";
+  document.getElementById("passage").value = "";
+  document.getElementById("sermon").value = "";
+}
+
+function runAll(){
+
+  steps.forEach(s=>setState(s,"running"));
+
+  setTimeout(()=>{
+    setState("Intake","complete");
+    showDiagnosis();
+  },500);
+
+  setTimeout(()=>{
+    setState("E1–E7","complete");
+    showE();
+  },1000);
+
+  setTimeout(()=>{
+    setState("Three-Stage","complete");
+    setState("7-WHERE","complete");
+  },1500);
+
+  setTimeout(()=>{
+    setState("H1–H5","complete");
+    showH();
+  },2000);
+
+  setTimeout(()=>{
+    setState("Homiletics","attention");
+    showHom();
+  },2500);
+
+  setTimeout(()=>{
+    setState("Rebuild","complete");
+    setState("Sending","complete");
+    showGap();
+    showRebuild();
+  },3000);
+
+}
+
+function showTab(id){
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function showDiagnosis(){
+  document.getElementById("diagnosis").innerHTML =
+  "<div class='card'>Stage 2 KAIROS detected (Mark 1:1–8).</div>";
+}
+
+function showE(){
+  document.getElementById("e").innerHTML =
+  "<div class='card'>E1: υἱοῦ θεοῦ textual variant</div>"+
+  "<div class='card'>E2: εὐαγγέλιον, ἔρημος identified</div>";
+}
+
+function showH(){
+  document.getElementById("h").innerHTML =
+  "<div class='card'>E → H Transition present</div>"+
+  "<div class='card'>Movement Thesis generated</div>";
+}
+
+function showHom(){
+  document.getElementById("hom").innerHTML =
+  "<div class='card'>Detected: Expository</div>"+
+  "<div class='card'>Recommended: Salvation-as-Motion</div>";
+}
+
+function showGap(){
+  document.getElementById("gap").innerHTML =
+  "<div class='card'><b>High:</b> Missing salvation motion</div>"+
+  "<div class='card'><b>Medium:</b> Weak intertextuality</div>";
+}
+
+function showRebuild(){
+  document.getElementById("rebuilt").innerHTML =
+  "<div class='split'>"+
+  "<div>Original Sermon</div>"+
+  "<div>Rebuilt Sermon: 구원은 하나님의 움직임이다...</div>"+
+  "</div>";
+}
+
+initNodes();
+
+</script>
+
+</body>
+</html>
